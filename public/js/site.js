@@ -106,7 +106,6 @@
     if (!dragging) return;
     dragging = false;
     root.style.scrollBehavior = "";
-    gauge.classList.remove("is-dragging");
   }
   craft.addEventListener("pointerdown", function (event) {
     if (event.button) return;
@@ -114,7 +113,6 @@
     grab = craft.getBoundingClientRect().bottom - event.clientY;
     craft.setPointerCapture(event.pointerId);
     root.style.scrollBehavior = "auto";
-    gauge.classList.add("is-dragging");
     event.preventDefault();
   });
   craft.addEventListener("pointermove", function (event) {
