@@ -73,13 +73,16 @@
 (function () {
   var gauge = document.querySelector(".gauge");
   if (!gauge) return;
-  var craft = gauge.querySelector(".gauge-craft"),
+  var root = document.documentElement,
+    craft = gauge.querySelector(".gauge-craft"),
     queued = false,
+    dragging = false,
+    grab = 0,
     last = -1,
     timer;
   function update() {
     queued = false;
-    var max = document.documentElement.scrollHeight - window.innerHeight,
+    var max = root.scrollHeight - window.innerHeight,
       t = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0,
       travel = Math.max(0, gauge.clientHeight - craft.offsetHeight);
     gauge.style.setProperty("--y", (t * travel).toFixed(1) + "px");
@@ -99,6 +102,33 @@
       requestAnimationFrame(update);
     }
   }
+  function release() {
+    if (!dragging) return;
+    dragging = false;
+    root.style.scrollBehavior = "";
+    gauge.classList.remove("is-dragging");
+  }
+  craft.addEventListener("pointerdown", function (event) {
+    if (event.button) return;
+    dragging = true;
+    grab = craft.getBoundingClientRect().bottom - event.clientY;
+    craft.setPointerCapture(event.pointerId);
+    root.style.scrollBehavior = "auto";
+    gauge.classList.add("is-dragging");
+    event.preventDefault();
+  });
+  craft.addEventListener("pointermove", function (event) {
+    if (!dragging) return;
+    var rect = gauge.getBoundingClientRect(),
+      travel = rect.height - craft.offsetHeight,
+      max = root.scrollHeight - window.innerHeight;
+    if (travel <= 0 || max <= 0) return;
+    var t = (rect.bottom - event.clientY - grab) / travel;
+    window.scrollTo(0, Math.min(1, Math.max(0, t)) * max);
+    update();
+  });
+  craft.addEventListener("pointerup", release);
+  craft.addEventListener("pointercancel", release);
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", request);
   if ("ResizeObserver" in window) new ResizeObserver(request).observe(document.body);

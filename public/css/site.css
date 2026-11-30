@@ -180,6 +180,14 @@ main {
   --ink: #fff;
   --detail: var(--side-bg);
   transform: translateY(calc(var(--y) * -1));
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gauge.is-dragging .gauge-craft {
+  cursor: grabbing;
 }
 .gauge-craft svg {
   position: absolute;
